@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Recovery tracker — muscle map</title>
+<title>Gym Tracker</title>
+<link rel="icon" type="image/png" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="icon" type="image/x-icon" href="icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=JetBrains+Mono:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
@@ -430,8 +430,8 @@
     inset:0;
     z-index:100;
     background:rgba(18,22,26,0.55);
-    backdrop-filter:blur(8px);
-    -webkit-backdrop-filter:blur(8px);
+    backdrop-filter:blur(4px);
+    -webkit-backdrop-filter:blur(4px);
     display:flex;
     align-items:center;
     justify-content:center;
@@ -439,7 +439,7 @@
   }
   .auth-gate[hidden]{ display:none; }
   .app-locked{
-    filter:blur(10px);
+    filter:blur(5px);
     pointer-events:none;
     user-select:none;
   }
@@ -983,10 +983,10 @@ async function captureScoreMap(){
   const targetH = 900;
   const fw = frontImg.width * (targetH/frontImg.height);
   const bw = backImg.width * (targetH/backImg.height);
-  const gap = 40, pad = 50, headerH = 90, footerH = 44;
+  const gap = 40, pad = 50, headerH = 90, legendH = 56, footerH = 44;
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(fw+bw+gap+pad*2);
-  canvas.height = Math.round(targetH+headerH+footerH+pad*2);
+  canvas.height = Math.round(targetH+headerH+legendH+footerH+pad*2);
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = '#12161A';
   ctx.fillRect(0,0,canvas.width,canvas.height);
@@ -1029,7 +1029,43 @@ async function captureScoreMap(){
     ctx.textAlign = 'left';
   }
 
-  const y = pad+headerH;
+  // legend: colored 0-100 score bar
+  const legendLabelY = pad + headerH;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#8B94A0';
+  ctx.font = '600 12px JetBrains Mono, monospace';
+  ctx.fillText('SCORE', pad, legendLabelY);
+
+  const barX = pad, barY = legendLabelY + 12, barH = 14;
+  const barW = canvas.width - pad*2;
+  const barR = barH/2;
+  const grad = ctx.createLinearGradient(barX, 0, barX+barW, 0);
+  grad.addColorStop(0, 'rgb(229,72,77)');
+  grad.addColorStop(0.5, 'rgb(242,201,76)');
+  grad.addColorStop(1, 'rgb(111,207,151)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(barX+barR, barY);
+  ctx.lineTo(barX+barW-barR, barY);
+  ctx.arcTo(barX+barW, barY, barX+barW, barY+barR, barR);
+  ctx.lineTo(barX+barW, barY+barH-barR);
+  ctx.arcTo(barX+barW, barY+barH, barX+barW-barR, barY+barH, barR);
+  ctx.lineTo(barX+barR, barY+barH);
+  ctx.arcTo(barX, barY+barH, barX, barY+barH-barR, barR);
+  ctx.lineTo(barX, barY+barR);
+  ctx.arcTo(barX, barY, barX+barR, barY, barR);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.font = '600 13px JetBrains Mono, monospace';
+  ctx.fillStyle = '#8B94A0';
+  ctx.textAlign = 'left';
+  ctx.fillText('0', barX, barY+barH+20);
+  ctx.textAlign = 'right';
+  ctx.fillText('100', barX+barW, barY+barH+20);
+  ctx.textAlign = 'left';
+
+  const y = pad+headerH+legendH;
   ctx.drawImage(frontImg, pad, y, fw, targetH);
   ctx.drawImage(backImg, pad+fw+gap, y, bw, targetH);
 
