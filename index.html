@@ -306,7 +306,6 @@
     transform:translate(12px,12px);
     white-space:nowrap;
   }
-  footer{ margin-top:28px; color:var(--text-faint); font-size:12px; line-height:1.6; text-align:center; }
   .modal-overlay{
     position:fixed; inset:0;
     background:rgba(8,10,12,0.6);
@@ -429,13 +428,20 @@
     position:fixed;
     inset:0;
     z-index:100;
-    background:var(--bg);
+    background:rgba(18,22,26,0.55);
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
     display:flex;
     align-items:center;
     justify-content:center;
     padding:20px;
   }
   .auth-gate[hidden]{ display:none; }
+  .app-locked{
+    filter:blur(10px);
+    pointer-events:none;
+    user-select:none;
+  }
   .auth-card{
     max-width:420px;
     width:100%;
@@ -462,13 +468,6 @@
     width:100%;
     padding:13px 16px;
     font-size:14px;
-  }
-  .auth-status{
-    font-family:'JetBrains Mono',monospace;
-    font-size:12px;
-    color:var(--text-faint);
-    margin:16px 0 0;
-    min-height:16px;
   }
   @media (prefers-reduced-motion:reduce){
     .muscle.just-toggled{ animation:none; }
@@ -497,11 +496,10 @@
       <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6.1 29.6 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6.1 29.6 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.5 0 10.4-1.9 14.3-5.1l-6.6-5.6C29.6 35 26.9 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.6 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.1-4 5.4l6.6 5.6C39.9 37.5 44 31.7 44 24c0-1.3-.1-2.7-.4-3.5z"/></svg>
       <span>Sign in with Google</span>
     </button>
-    <p class="auth-status" id="auth-status">&nbsp;</p>
   </div>
 </div>
 
-<div class="page" id="app-content" style="display:none;">
+<div class="page app-locked" id="app-content">
 
   <div class="layout">
     <div class="map-section">
@@ -586,8 +584,6 @@
     <button class="btn-ghost" id="mode-toggle-btn">Score map</button>
     <button class="btn-danger" id="reset-btn">Clear all history</button>
   </div>
-
-  <footer>Session resets when you close or reload this page — nothing is saved to a server.</footer>
 </div>
 
 <div class="tooltip" id="tooltip" hidden></div>
@@ -969,6 +965,16 @@ function loadSvgAsImage(svgEl){
   });
 }
 
+function loadImage(url){
+  return new Promise((resolve, reject)=>{
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = ()=> resolve(img);
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+
 async function captureScoreMap(){
   const frontImg = await loadSvgAsImage(document.getElementById('front-svg'));
   const backImg = await loadSvgAsImage(document.getElementById('back-svg'));
@@ -976,13 +982,15 @@ async function captureScoreMap(){
   const targetH = 900;
   const fw = frontImg.width * (targetH/frontImg.height);
   const bw = backImg.width * (targetH/backImg.height);
-  const gap = 40, pad = 50, headerH = 90;
+  const gap = 40, pad = 50, headerH = 90, footerH = 44;
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(fw+bw+gap+pad*2);
-  canvas.height = Math.round(targetH+headerH+pad*2);
+  canvas.height = Math.round(targetH+headerH+footerH+pad*2);
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = '#12161A';
   ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  ctx.textAlign = 'left';
   ctx.fillStyle = '#EDEFF1';
   ctx.font = '600 30px Oswald, sans-serif';
   ctx.fillText('Score map', pad, pad+32);
@@ -992,9 +1000,46 @@ async function captureScoreMap(){
     weekday:'long', year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit'
   });
   ctx.fillText(dateStr, pad, pad+56);
+
+  // signed-in user's name + avatar, top-right of the header
+  const userName = (accountName && accountName.textContent) ? accountName.textContent.trim() : '';
+  const avatarUrl = (accountAvatar && accountAvatar.getAttribute('src')) ? accountAvatar.src : '';
+  if(userName){
+    const r = 22;
+    const cx = canvas.width - pad - r;
+    const cy = pad + 22;
+    let textRightEdge = cx - r - 12;
+    if(avatarUrl){
+      try{
+        const avatarImg = await loadImage(avatarUrl);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI*2);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(avatarImg, cx-r, cy-r, r*2, r*2);
+        ctx.restore();
+      } catch(err){ /* avatar failed to load (e.g. CORS) — just show the name */ }
+    }
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#EDEFF1';
+    ctx.font = '500 15px Inter, sans-serif';
+    ctx.fillText(userName, textRightEdge, cy+5);
+    ctx.textAlign = 'left';
+  }
+
   const y = pad+headerH;
   ctx.drawImage(frontImg, pad, y, fw, targetH);
   ctx.drawImage(backImg, pad+fw+gap, y, bw, targetH);
+
+  // site URL, small and muted, bottom of the image
+  const urlText = window.location.host ? (window.location.host + window.location.pathname) : window.location.href;
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#5B636D';
+  ctx.font = '500 13px Inter, sans-serif';
+  ctx.fillText(urlText, canvas.width/2, canvas.height - pad/2 + 4);
+  ctx.textAlign = 'left';
+
   return canvas;
 }
 
@@ -1056,7 +1101,6 @@ const syncStatus = document.getElementById('sync-status');
 const authGate = document.getElementById('auth-gate');
 const appContent = document.getElementById('app-content');
 const gateSigninBtn = document.getElementById('gate-signin-btn');
-const authStatus = document.getElementById('auth-status');
 
 function whenGoogleReady(cb){
   if(window.google && google.accounts && google.accounts.oauth2){ cb(); }
@@ -1072,13 +1116,11 @@ whenGoogleReady(()=>{
   // try a silent sign-in first, so a returning user isn't forced to click again
   // if their browser still has an active Google session; falls back to the
   // visible button in the gate if that doesn't succeed.
-  authStatus.textContent = 'Checking sign-in…';
   tokenClient.requestAccessToken({ prompt: 'none' });
 });
 
 gateSigninBtn.addEventListener('click', ()=>{
   if(!tokenClient){ return; }
-  authStatus.textContent = '';
   tokenClient.requestAccessToken({ prompt: 'consent' });
 });
 
@@ -1100,19 +1142,17 @@ document.getElementById('signout-btn').addEventListener('click', ()=>{
   driveFileId = null;
   accountChip.hidden = true;
   accountMenu.hidden = true;
-  appContent.style.display = 'none';
-  authStatus.textContent = '';
+  appContent.classList.add('app-locked');
   authGate.hidden = false;
 });
 
 async function handleTokenResponse(resp){
   if(!resp || !resp.access_token){
-    authStatus.textContent = '';
     return;
   }
   accessToken = resp.access_token;
   authGate.hidden = true;
-  appContent.style.display = '';
+  appContent.classList.remove('app-locked');
   accountChip.hidden = false;
   syncStatus.textContent = 'Syncing…';
 
