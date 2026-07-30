@@ -385,6 +385,15 @@
     width:28px;height:28px;border-radius:50%;
     display:block;
   }
+  .account-avatar-fallback{
+    width:28px;height:28px;border-radius:50%;
+    background:var(--recovering);
+    color:#1B1300;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Oswald',sans-serif;
+    font-weight:600;
+    font-size:13px;
+  }
   .account-chip span{
     font-size:13px;
     color:var(--text);
@@ -470,6 +479,103 @@
     padding:13px 16px;
     font-size:14px;
   }
+  .auth-divider{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin:22px 0;
+    color:var(--text-faint);
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+  }
+  .auth-divider::before,
+  .auth-divider::after{
+    content:'';
+    flex:1;
+    height:1px;
+    background:var(--line);
+  }
+  .local-section{ text-align:left; }
+  .local-detected{
+    background:var(--panel-2);
+    border:1px solid var(--recovering-dark);
+    border-radius:10px;
+    padding:14px 16px;
+    margin-bottom:14px;
+  }
+  .local-detected-text{
+    margin:0 0 10px;
+    font-size:13px;
+    color:var(--text);
+    line-height:1.5;
+  }
+  .local-continue-btn{
+    width:100%;
+    font-family:'Inter',sans-serif;
+    font-size:13.5px;
+    font-weight:600;
+    color:#1B1300;
+    background:var(--recovering);
+    border:none;
+    border-radius:8px;
+    padding:11px 16px;
+    cursor:pointer;
+  }
+  .local-continue-btn:hover{ background:#EAB554; }
+  .local-profile-list{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:12px;
+  }
+  .local-pill{
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    color:var(--text);
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:8px 16px;
+    cursor:pointer;
+    transition:border-color .15s ease;
+  }
+  .local-pill:hover{ border-color:var(--recovering-dark); color:var(--recovering); }
+  .local-add-row{
+    display:flex;
+    gap:8px;
+  }
+  .local-add-row input{
+    flex:1;
+    min-width:0;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:11px 12px;
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    font-size:13.5px;
+  }
+  .local-add-row input::placeholder{ color:var(--text-faint); }
+  .local-add-btn{
+    font-family:'Inter',sans-serif;
+    font-size:13px;
+    font-weight:500;
+    color:var(--text-dim);
+    background:transparent;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:11px 16px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .local-add-btn:hover{ border-color:var(--recovering-dark); color:var(--recovering); }
+  .local-hint{
+    margin:12px 0 0;
+    font-size:11.5px;
+    color:var(--text-faint);
+    line-height:1.5;
+  }
   @media (prefers-reduced-motion:reduce){
     .muscle.just-toggled{ animation:none; }
   }
@@ -479,11 +585,13 @@
 <div class="account-wrap" id="account-wrap">
   <div class="account-chip" id="account-chip" hidden>
     <img id="account-avatar" src="" alt="">
+    <div class="account-avatar-fallback" id="account-avatar-fallback" hidden></div>
     <span id="account-name"></span>
   </div>
   <div class="account-menu" id="account-menu" hidden>
     <div class="sync-status" id="sync-status">Not synced yet</div>
     <button class="menu-item" id="sync-now-btn">Sync now</button>
+    <button class="menu-item" id="switch-account-btn">Switch account</button>
     <button class="menu-item" id="signout-btn">Sign out</button>
   </div>
 </div>
@@ -497,6 +605,23 @@
       <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6.1 29.6 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.7-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.6 6.1 29.6 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.5 0 10.4-1.9 14.3-5.1l-6.6-5.6C29.6 35 26.9 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.6 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.1-4 5.4l6.6 5.6C39.9 37.5 44 31.7 44 24c0-1.3-.1-2.7-.4-3.5z"/></svg>
       <span>Sign in with Google</span>
     </button>
+
+    <div class="auth-divider"><span>or</span></div>
+
+    <div class="local-section">
+      <div class="local-detected" id="local-detected" hidden>
+        <p class="local-detected-text" id="local-detected-text"></p>
+        <button class="local-continue-btn" id="local-continue-btn"></button>
+      </div>
+
+      <div class="local-profile-list" id="local-profile-list"></div>
+
+      <div class="local-add-row">
+        <input type="text" id="local-name-input" placeholder="Your name" maxlength="24">
+        <button class="local-add-btn" id="local-add-btn">Use this device</button>
+      </div>
+      <p class="local-hint">Local profiles stay on this device only — no account needed, good for friends training with you.</p>
+    </div>
   </div>
 </div>
 
@@ -1119,25 +1244,194 @@ setSide('front');
 setViewMode('recovery');
 setInterval(()=>{ renderVisuals(); if(selected) renderPanel(); }, 30000);
 
-/* ---------------- Google sign-in + Drive sync ---------------- */
+/* ---------------- Auth: Google sign-in + Drive sync, and local profiles ---------------- */
 
 const GOOGLE_CLIENT_ID = '480079167624-0afu7n1c23qemqdhs9pil76kjcd1m67v.apps.googleusercontent.com';
 const DRIVE_SCOPES = 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.profile';
 const DRIVE_FILE_NAME = 'muscle-tracker-data.json';
+const LOCAL_PROFILES_KEY = 'muscle-tracker-local-profiles';
+const GOOGLE_TOKEN_CACHE_KEY = 'muscle-tracker-google-token-cache';
+const GOOGLE_TOKEN_CACHE_LIFETIME_MS = 55 * 60 * 1000; // Google tokens last ~60min; keep a safety margin
 
 let accessToken = null;
 let driveFileId = null;
 let tokenClient = null;
 let saveTimer = null;
+let authMode = 'none'; // 'none' | 'google' | 'local'
+let activeLocalProfile = null;
 
 const accountChip = document.getElementById('account-chip');
 const accountMenu = document.getElementById('account-menu');
 const accountAvatar = document.getElementById('account-avatar');
+const accountAvatarFallback = document.getElementById('account-avatar-fallback');
 const accountName = document.getElementById('account-name');
 const syncStatus = document.getElementById('sync-status');
+const syncNowBtn = document.getElementById('sync-now-btn');
+const signoutBtn = document.getElementById('signout-btn');
+const switchAccountBtn = document.getElementById('switch-account-btn');
 const authGate = document.getElementById('auth-gate');
 const appContent = document.getElementById('app-content');
 const gateSigninBtn = document.getElementById('gate-signin-btn');
+const localDetected = document.getElementById('local-detected');
+const localDetectedText = document.getElementById('local-detected-text');
+const localContinueBtn = document.getElementById('local-continue-btn');
+const localProfileList = document.getElementById('local-profile-list');
+const localNameInput = document.getElementById('local-name-input');
+const localAddBtn = document.getElementById('local-add-btn');
+
+/* ---- local profile storage ---- */
+
+function loadLocalProfilesStore(){
+  try{
+    const raw = localStorage.getItem(LOCAL_PROFILES_KEY);
+    return raw ? JSON.parse(raw) : { profiles: {}, lastActive: null };
+  } catch(e){ return { profiles: {}, lastActive: null }; }
+}
+function saveLocalProfilesStore(store){
+  try{ localStorage.setItem(LOCAL_PROFILES_KEY, JSON.stringify(store)); } catch(e){ /* storage unavailable */ }
+}
+
+function renderLocalProfileList(){
+  const store = loadLocalProfilesStore();
+  const names = Object.keys(store.profiles);
+
+  localProfileList.innerHTML = '';
+  names.forEach(name=>{
+    const pill = document.createElement('button');
+    pill.type = 'button';
+    pill.className = 'local-pill';
+    pill.textContent = name;
+    pill.addEventListener('click', ()=> selectLocalProfile(name));
+    localProfileList.appendChild(pill);
+  });
+
+  if(store.lastActive && store.profiles.hasOwnProperty(store.lastActive)){
+    localDetected.hidden = false;
+    localDetectedText.textContent = 'Local data found on this device for "' + store.lastActive + '".';
+    localContinueBtn.textContent = 'Continue as ' + store.lastActive;
+    localContinueBtn.onclick = ()=> selectLocalProfile(store.lastActive);
+  } else {
+    localDetected.hidden = true;
+  }
+}
+
+localAddBtn.addEventListener('click', ()=>{
+  const name = localNameInput.value.trim();
+  if(!name) return;
+  const store = loadLocalProfilesStore();
+  if(!store.profiles.hasOwnProperty(name)){ store.profiles[name] = null; }
+  saveLocalProfilesStore(store);
+  localNameInput.value = '';
+  selectLocalProfile(name);
+});
+localNameInput.addEventListener('keydown', e=>{
+  if(e.key === 'Enter'){ localAddBtn.click(); }
+});
+
+function selectLocalProfile(name){
+  authMode = 'local';
+  activeLocalProfile = name;
+
+  const store = loadLocalProfilesStore();
+  const data = store.profiles[name];
+  if(data){ applyLoadedState(data); } else { resetMuscleStateToDefaults(); }
+  store.lastActive = name;
+  saveLocalProfilesStore(store);
+
+  authGate.hidden = true;
+  appContent.classList.remove('app-locked');
+  accountChip.hidden = false;
+  accountAvatar.hidden = true;
+  accountAvatarFallback.hidden = false;
+  accountAvatarFallback.textContent = name.trim().charAt(0).toUpperCase();
+  accountName.textContent = name;
+  updateAccountMenuForMode();
+  syncStatus.textContent = 'Saved on this device';
+}
+
+function saveLocalProfile(){
+  if(authMode !== 'local' || !activeLocalProfile) return;
+  const store = loadLocalProfilesStore();
+  store.profiles[activeLocalProfile] = { version: 1, savedAt: Date.now(), muscles: muscleState };
+  store.lastActive = activeLocalProfile;
+  saveLocalProfilesStore(store);
+  syncStatus.textContent = 'Saved on this device';
+}
+
+/* ---- shared state helpers (used by both Google and local paths) ---- */
+
+function resetMuscleStateToDefaults(){
+  Object.keys(muscleInfo).forEach(id=>{
+    muscleState[id] = { history: [], forceRecovered: false, score: null, recoveryHours: DEFAULT_RECOVERY_HOURS };
+  });
+  selected = null;
+  renderVisuals();
+  renderPanel();
+}
+
+function applyLoadedState(saved){
+  if(!saved || !saved.muscles){ resetMuscleStateToDefaults(); return; }
+  Object.keys(muscleInfo).forEach(id=>{
+    const s = saved.muscles[id];
+    muscleState[id] = s ? {
+      history: Array.isArray(s.history) ? s.history : [],
+      forceRecovered: !!s.forceRecovered,
+      score: (s.score === null || s.score === undefined) ? null : s.score,
+      recoveryHours: s.recoveryHours || DEFAULT_RECOVERY_HOURS
+    } : { history: [], forceRecovered: false, score: null, recoveryHours: DEFAULT_RECOVERY_HOURS };
+  });
+  selected = null;
+  renderVisuals();
+  renderPanel();
+}
+
+function updateAccountMenuForMode(){
+  if(authMode === 'google'){
+    syncNowBtn.style.display = '';
+    signoutBtn.style.display = '';
+  } else {
+    syncNowBtn.style.display = 'none';
+    signoutBtn.style.display = 'none';
+  }
+}
+
+function scheduleSave(){
+  if(authMode === 'google'){
+    if(!accessToken) return;
+    syncStatus.textContent = 'Saving…';
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveToDrive, 1200);
+  } else if(authMode === 'local'){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveLocalProfile, 400);
+  }
+}
+
+function returnToGate(){
+  accountMenu.hidden = true;
+  authGate.hidden = false;
+  appContent.classList.add('app-locked');
+  renderLocalProfileList();
+}
+
+/* ---- Google sign-in ---- */
+
+function cacheGoogleToken(token){
+  try{ localStorage.setItem(GOOGLE_TOKEN_CACHE_KEY, JSON.stringify({ token: token, cachedAt: Date.now() })); }
+  catch(e){ /* storage unavailable */ }
+}
+function getCachedGoogleToken(){
+  try{
+    const raw = localStorage.getItem(GOOGLE_TOKEN_CACHE_KEY);
+    if(!raw) return null;
+    const parsed = JSON.parse(raw);
+    if(Date.now() - parsed.cachedAt > GOOGLE_TOKEN_CACHE_LIFETIME_MS) return null;
+    return parsed.token;
+  } catch(e){ return null; }
+}
+function clearCachedGoogleToken(){
+  try{ localStorage.removeItem(GOOGLE_TOKEN_CACHE_KEY); } catch(e){ /* ignore */ }
+}
 
 function whenGoogleReady(cb){
   if(window.google && google.accounts && google.accounts.oauth2){ cb(); }
@@ -1150,10 +1444,17 @@ whenGoogleReady(()=>{
     scope: DRIVE_SCOPES,
     callback: handleTokenResponse
   });
-  // try a silent sign-in first, so a returning user isn't forced to click again
-  // if their browser still has an active Google session; falls back to the
-  // visible button in the gate if that doesn't succeed.
-  tokenClient.requestAccessToken({ prompt: 'none' });
+
+  // A cached token (from earlier this session/hour) skips the round-trip entirely -
+  // this is what makes reopening the page feel "still signed in". If it's missing or
+  // stale, fall back to a silent attempt, which only works if the browser still has
+  // an active Google session and isn't blocking the silent iframe.
+  const cached = getCachedGoogleToken();
+  if(cached){
+    handleTokenResponse({ access_token: cached });
+  } else {
+    tokenClient.requestAccessToken({ prompt: 'none' });
+  }
 });
 
 gateSigninBtn.addEventListener('click', ()=>{
@@ -1167,20 +1468,27 @@ accountChip.addEventListener('click', e=>{
 });
 document.addEventListener('click', ()=>{ accountMenu.hidden = true; });
 
-document.getElementById('sync-now-btn').addEventListener('click', ()=>{
+syncNowBtn.addEventListener('click', ()=>{
   saveToDrive();
 });
 
-document.getElementById('signout-btn').addEventListener('click', ()=>{
+switchAccountBtn.addEventListener('click', ()=>{
+  returnToGate();
+});
+
+signoutBtn.addEventListener('click', ()=>{
   if(accessToken){
     google.accounts.oauth2.revoke(accessToken, ()=>{});
   }
   accessToken = null;
   driveFileId = null;
+  authMode = 'none';
+  clearCachedGoogleToken();
   accountChip.hidden = true;
   accountMenu.hidden = true;
   appContent.classList.add('app-locked');
   authGate.hidden = false;
+  renderLocalProfileList();
 });
 
 async function handleTokenResponse(resp){
@@ -1188,9 +1496,15 @@ async function handleTokenResponse(resp){
     return;
   }
   accessToken = resp.access_token;
+  authMode = 'google';
+  cacheGoogleToken(accessToken);
+
   authGate.hidden = true;
   appContent.classList.remove('app-locked');
   accountChip.hidden = false;
+  accountAvatar.hidden = false;
+  accountAvatarFallback.hidden = true;
+  updateAccountMenuForMode();
   syncStatus.textContent = 'Syncing…';
 
   try{
@@ -1208,7 +1522,11 @@ async function driveFetch(url, options){
   let res = await fetch(url, options);
   if(res.status === 401 && tokenClient){
     await new Promise(resolve=>{
-      tokenClient.callback = (resp)=>{ accessToken = resp.access_token; resolve(); };
+      tokenClient.callback = (resp)=>{
+        accessToken = resp.access_token;
+        cacheGoogleToken(accessToken);
+        resolve();
+      };
       tokenClient.requestAccessToken({ prompt: '' });
     });
     options.headers.Authorization = 'Bearer ' + accessToken;
@@ -1237,36 +1555,11 @@ async function loadFromDrive(){
       return;
     }
     const remote = await driveFetch('https://www.googleapis.com/drive/v3/files/' + driveFileId + '?alt=media');
-    applyRemoteState(remote);
+    applyLoadedState(remote);
     syncStatus.textContent = 'Synced just now';
   } catch(err){
     syncStatus.textContent = 'Sync failed — try "Sync now"';
   }
-}
-
-function applyRemoteState(remote){
-  if(!remote || !remote.muscles){ return; }
-  Object.keys(muscleInfo).forEach(id=>{
-    const saved = remote.muscles[id];
-    if(saved){
-      muscleState[id] = {
-        history: Array.isArray(saved.history) ? saved.history : [],
-        forceRecovered: !!saved.forceRecovered,
-        score: (saved.score === null || saved.score === undefined) ? null : saved.score,
-        recoveryHours: saved.recoveryHours || DEFAULT_RECOVERY_HOURS
-      };
-    }
-  });
-  selected = null;
-  renderVisuals();
-  renderPanel();
-}
-
-function scheduleSave(){
-  if(!accessToken){ return; } // not signed in — behave exactly as before, in-memory only
-  syncStatus.textContent = 'Saving…';
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(saveToDrive, 1200);
 }
 
 async function saveToDrive(){
@@ -1301,6 +1594,8 @@ async function saveToDrive(){
     syncStatus.textContent = 'Sync failed — try "Sync now"';
   }
 }
+
+renderLocalProfileList();
 </script>
 </body>
 </html>
